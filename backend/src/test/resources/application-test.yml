@@ -1,0 +1,46 @@
+# =====================================================================
+# 测试环境配置（profile: test）
+# 业务库使用真实 MySQL 8（禁止 H2）；默认连接本机 3306 的 nft_platform_test 库，
+# 可用环境变量 TEST_DB_URL / TEST_DB_USERNAME / TEST_DB_PASSWORD 覆盖。
+# 集成测试中 ChainService 与 IpfsService 被 Mockito 替换（@MockitoBean），
+# 因此测试过程不会连接真实链节点或 IPFS 节点。
+# =====================================================================
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:mysql://127.0.0.1:3306/nft_platform_test?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${TEST_DB_USERNAME:root}
+    password: ${TEST_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 12
+
+app:
+  jwt:
+    # 仅用于测试的固定密钥（长度 >= 32 字节）
+    secret: ${TEST_JWT_SECRET:test-only-jwt-secret-for-integration-tests-0123456789-abcdefghijklmnopqrstuvwxyz}
+    expire-minutes: 60
+  wallet:
+    # 仅用于测试的主密钥：Base64(32 字节)，即 ASCII 字符串 "0123456789abcdef0123456789abcdef"
+    master-key: ${TEST_WALLET_MASTER_KEY:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+  bootstrap:
+    admin-username: admin
+    admin-password: ${TEST_BOOTSTRAP_ADMIN_PASSWORD:Admin@Test123}
+    admin-nickname: 管理员
+    platform-username: platform
+    platform-password: ${TEST_BOOTSTRAP_PLATFORM_PASSWORD:Platform@Test123}
+    platform-nickname: 平台托管账号
+  chain:
+    # 测试中 ChainService 被 mock，不会加载 SDK 配置文件
+    config-file: ""
+    group-id: group0
+    contract-address: "0x0000000000000000000000000000000000001000"
+  ipfs:
+    api-url: http://127.0.0.1:5001
+  mint:
+    max-image-bytes: 5242880
+
+logging:
+  level:
+    root: WARN
+    com.nft.platform: INFO
+    org.springframework.test: WARN
+    org.hibernate: WARN

@@ -1,0 +1,24 @@
+# Maven 构建产物
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# 本地环境与密钥（绝不提交真实密钥、证书、密码）
+.env
+config/config.toml
+conf/
+account/
+*.crt
+*.key
+*.pem
+
+# 日志
+logs/
+*.log

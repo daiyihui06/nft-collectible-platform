@@ -1,0 +1,24 @@
+# =====================================================================
+# FISCO BCOS Java SDK 3.8.0 配置文件示例（占位模板，不可直接用于生产）
+# 用法：复制为 config/config.toml，按集成阶段实际部署的链修改 peers 与证书路径，
+#       再通过环境变量 CHAIN_SDK_CONFIG 指向该文件的绝对路径。
+# 证书文件（ca.crt / sdk.crt / sdk.key）由集成阶段的链部署方提供，本工程不包含任何证书。
+# =====================================================================
+
+[cryptoMaterial]
+# SDK 证书目录：目录下需包含 ca.crt、sdk.crt、sdk.key（路径相对于进程工作目录或写绝对路径）
+certPath = "conf"
+# 使用国密时改为 true（本工程默认使用 ECDSA 账户，与 WalletGenerator 的 secp256k1 一致）
+useSMCrypto = "false"
+
+[network]
+# FISCO BCOS 3.x 节点 RPC 地址（占位，集成阶段替换为实际链节点地址）
+peers = ["127.0.0.1:20200"]
+
+[account]
+# 交易签名使用业务传入的用户私钥（ChainService 按交易创建 KeyPair），此处仅配置 SDK 默认账户存储目录
+keyStoreDir = "account"
+
+[threadPool]
+# SDK 内部线程池大小，按机器 CPU 调整
+threadPoolSize = "8"

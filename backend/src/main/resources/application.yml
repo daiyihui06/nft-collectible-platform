@@ -1,0 +1,84 @@
+# =====================================================================
+# NFT 数字藏品平台后端配置模板
+# 所有密钥、数据库密码、证书/配置文件路径都通过环境变量注入，禁止写死真实值。
+# 未设置默认值的占位（JWT_SECRET / WALLET_MASTER_KEY / BOOTSTRAP_*_PASSWORD）缺失时应用启动即失败。
+# =====================================================================
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: nft-collectible-backend
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/nft_platform?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+      minimum-idle: 2
+
+  jpa:
+    hibernate:
+      ddl-auto: none          # 表结构由 schema.sql 维护，不使用 Hibernate 自动建表
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Shanghai
+
+  sql:
+    init:
+      mode: always            # 启动时执行 classpath:schema.sql（全部为 CREATE TABLE IF NOT EXISTS）
+      schema-locations: classpath:schema.sql
+      continue-on-error: false
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+  jackson:
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+
+app:
+  jwt:
+    # 至少 32 字节的随机字符串（HS256）。生成示例：openssl rand -base64 48
+    secret: ${JWT_SECRET:}
+    expire-minutes: ${JWT_EXPIRE_MINUTES:720}
+  wallet:
+    # AES-256-GCM 主密钥：Base64 编码的 32 字节随机数。生成示例：openssl rand -base64 32
+    master-key: ${WALLET_MASTER_KEY:}
+  bootstrap:
+    admin-username: ${BOOTSTRAP_ADMIN_USERNAME:admin}
+    admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+    admin-nickname: ${BOOTSTRAP_ADMIN_NICKNAME:管理员}
+    platform-username: ${BOOTSTRAP_PLATFORM_USERNAME:platform}
+    platform-password: ${BOOTSTRAP_PLATFORM_PASSWORD:}
+    platform-nickname: ${BOOTSTRAP_PLATFORM_NICKNAME:平台托管账号}
+  chain:
+    # FISCO BCOS Java SDK 3.8.0 的 toml 配置文件路径（参考 config/config-example.toml）
+    config-file: ${CHAIN_SDK_CONFIG:}
+    group-id: ${CHAIN_GROUP_ID:group0}
+    # CollectibleRegistry 合约地址（集成阶段部署后注入）
+    contract-address: ${CONTRACT_ADDRESS:}
+  ipfs:
+    # Kubo IPFS HTTP API 地址
+    api-url: ${IPFS_API_URL:http://127.0.0.1:5001}
+    connect-timeout-seconds: ${IPFS_CONNECT_TIMEOUT_SECONDS:5}
+    request-timeout-seconds: ${IPFS_REQUEST_TIMEOUT_SECONDS:30}
+  mint:
+    max-image-bytes: ${MINT_MAX_IMAGE_BYTES:5242880}
+
+logging:
+  level:
+    root: INFO
+    com.nft.platform: INFO
+    # SDK 的 DEBUG 日志可能包含签名交易等细节，保持 INFO 及以上
+    org.fisco.bcos.sdk: WARN
